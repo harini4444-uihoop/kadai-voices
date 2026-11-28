@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FF6B00">
+  <title>ಕಡಾಯಿ ವಾಯ್ಸರ್ಸ್</title>
+  <style>
+    :root {
+      --orange: #FF6B00;
+      --cream: #FFF7E6;
+      --ink: #241A12;
+      --muted: #665C52;
+      --border: #FFE0B2;
+      --green: #1B5E20;
+      --red: #B3261E;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: system-ui, "Noto Sans Kannada", sans-serif;
+      font-size: 19px;
+      line-height: 1.55;
+    }
+    main { width: min(100%, 720px); margin: 0 auto; }
+    .top {
+      padding: 20px 14px;
+      border-radius: 22px;
+      background: var(--orange);
+      color: #fff;
+      text-align: center;
+    }
+    .top h1 { margin: 0; font-size: clamp(27px, 7vw, 36px); }
+    .top p { margin: 5px 0 0; }
+    .card {
+      margin-top: 15px;
+      padding: 17px;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 5px 18px #41230012;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(115px, .7fr);
+      gap: 11px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-weight: 750;
+    }
+    input {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 12px;
+      border: 2px solid #FFCC80;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 750;
+    }
+    input:focus-visible, button:focus-visible {
+      outline: 3px solid #6A3B00;
+      outline-offset: 2px;
+    }
+    button {
+      min-height: 56px;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 14px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .mic {
+      width: 100%;
+      min-height: 72px;
+      margin-top: 15px;
+      border-radius: 17px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 25px;
+    }
+    .mic.listening { background: var(--red); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { transform: scale(1.02); } }
+    .note, .heard { margin-top: 10px; text-align: center; }
+    .note { color: var(--muted); }
+    .heard {
+      min-height: 58px;
+      padding: 11px;
+      border-radius: 12px;
+      background: #FFF3E0;
+      overflow-wrap: anywhere;
+    }
+    .bill { margin-top: 14px; overflow-wrap: anywhere; }
+    .bill-line { padding: 6px 0; border-bottom: 1px solid #F1E7DC; }
+    .total-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--green);
+      color: #fff;
+      text-align: center;
+    }
+    .total-label { font-size: 20px; }
+    .total-value { font-size: 39px; font-weight: 900; }
+    .change { margin-top: 3px; font-weight: 800; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 14px;
+    }
+    .green { background: var(--green); color: #fff; }
+    .soft { background: #EEEEEE; color: var(--ink); }
+    h2 { margin: 0 0 10px; font-size: 23px; }
+    .hisab-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 9px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #F5F5F5;
+    }
+    .hisab-detail { min-width: 0; overflow-wrap: anywhere; }
+    .hisab-amount { white-space: nowrap; }
+    .empty { color: var(--muted); }
+    .today-total { margin-top: 12px; text-align: right; font-size: 21px; font-weight: 900; }
+    @media (max-width: 420px) {
+      body { padding: 9px; }
+      .card { padding: 13px; }
+      .fields { grid-template-columns: minmax(0, 1fr) minmax(105px, .72fr); gap: 8px; }
+      .actions { gap: 7px; }
+      .actions button { padding: 9px 7px; font-size: 17px; }
+    }
+    @media print {
+      body { padding: 0; background: #fff; }
+      .top, .fields, .mic, .note, .heard, .actions, .hisab { display: none !important; }
+      .card { border: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <h1>🛒 ಕಡಾಯಿ ವಾಯ್ಸರ್ಸ್</h1>
+      <p>ಮಾತಾಡಿ - ಲೆಕ್ಕ ಆಯ್ತು | ಅಂಗಡಿಯವರಿಗಾಗಿ</p>
+    </header>
+
+    <section class="card" aria-label="ಬಿಲ್">
+      <div class="fields">
+        <div>
+          <label for="custName">ಗ್ರಾಹಕರ ಹೆಸರು</label>
+          <input id="custName" value="ರಮೇಶ್" autocomplete="name">
+        </div>
+        <div>
+          <label for="paidAmt">ಕೊಟ್ಟ ದುಡ್ಡು</label>
+          <input id="paidAmt" type="number" min="0" step="0.01" value="200" inputmode="decimal">
+        </div>
+      </div>
+
+      <button id="micBtn" class="mic" type="button">🎤 ಮಾತಾಡಿ - ಹೇಳಿ</button>
+      <div class="note">ಹೀಗೆ ಹೇಳಿ: “1 ಕೆಜಿ ಸಕ್ಕರೆ, 2 ಸೋಪು”</div>
+      <div class="heard" id="heard" role="status" aria-live="polite">ನೀವು ಹೇಳಿದ್ದು ಇಲ್ಲಿ ಬರುತ್ತೆ...</div>
+      <div class="bill" id="bill" aria-live="polite"></div>
+
+      <div class="total-box" id="totalBox" hidden>
+        <div class="total-label">ಒಟ್ಟು ಬಿಲ್</div>
+        <div class="total-value" id="totalVal">₹ 0</div>
+        <div class="change" id="changeVal"></div>
+      </div>
+
+      <div class="actions">
+        <button class="green" id="repeatBtn" type="button">🔊 ಮತ್ತೆ ಹೇಳಿ</button>
+        <button class="soft" id="saveBtn" type="button">✅ ಲೆಕ್ಕ ಸೇವ್ ಮಾಡಿ</button>
+        <button class="soft" id="clearBtn" type="button">🗑️ ಅಳಿಸಿ</button>
+        <button class="soft" id="todaySpeakBtn" type="button">📢 ಇವತ್ತಿನ ಲೆಕ್ಕ ಹೇಳಿ</button>
+      </div>
+    </section>
+
+    <section class="card hisab" aria-label="ಇವತ್ತಿನ ಲೆಕ್ಕ">
+      <h2>📒 ಇವತ್ತಿನ ಲೆಕ್ಕ</h2>
+      <div id="hisabList" class="empty">ಇನ್ನೂ ಲೆಕ್ಕ ಇಲ್ಲ...</div>
+      <div id="todayTotal" class="today-total"></div>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    // ಪ್ರತಿ ವಸ್ತುವಿನ ದರ
+    const PRICES = [
+      { name: 'ಸಕ್ಕರೆ', price: 45, aliases: ['ಸಕ್ಕರ'] },
+      { name: 'ಸೋಪು', price: 20, aliases: ['ಸೋಪ್', 'ಸಾಬೂನು'] },
+      { name: 'ಅಕ್ಕಿ', price: 55, aliases: [] },
+      { name: 'ಬೇಳೆ', price: 90, aliases: ['ಬೆಳೆ'] },
+      { name: 'ಎಣ್ಣೆ', price: 140, aliases: [] },
+      { name: 'ಚಹಾ', price: 30, aliases: ['ಚಾ'] },
+      { name: 'ಹಾಲು', price: 28, aliases: [] },
+      { name: 'ಬಿಸ್ಕೆಟ್', price: 20, aliases: [] },
+      { name: 'ಉಪ್ಪು', price: 20, aliases: [] },
+      { name: 'ಮೊಟ್ಟೆ', price: 7, aliases: [] },
+      { name: 'ಈರುಳ್ಳಿ', price: 30, aliases: [] },
+      { name: 'ಟೊಮೆಟೊ', price: 25, aliases: [] },
+      { name: 'ಆಲೂಗಡ್ಡೆ', price: 30, aliases: [] }
+    ];
+
+    const STORAGE_KEY = 'kadai_hisab_kn_v1';
+    const NUMBER_WORDS = {
+      'ಒಂದು': 1, 'ಒಂದೂ': 1, 'ಎರಡು': 2, 'ಎರಡೂ': 2, 'ಮೂರು': 3,
+      'ನಾಲ್ಕು': 4, 'ಐದು': 5, 'ಆರು': 6, 'ಏಳು': 7, 'ಎಂಟು': 8,
+      'ಒಂಬತ್ತು': 9, 'ಹತ್ತು': 10
+    };
+    const KANNADA_DIGITS = '೦೧೨೩೪೫೬೭೮೯';
+
+    let currentItems = [];
+    let currentTotal = 0;
+    let hisab = loadHisab();
+    let recognition = null;
+    let kannadaVoice = null;
+    let welcomeTimer = null;
+
+    const micBtn = document.getElementById('micBtn');
+    const heardEl = document.getElementById('heard');
+
+    function loadHisab() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(stored) ? stored.filter(entry =>
+          entry && typeof entry.name === 'string' &&
+          Array.isArray(entry.items) &&
+          Number.isFinite(Number(entry.total)) &&
+          typeof entry.dateKey === 'string'
+        ) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveStoredHisab() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(hisab));
+        return true;
+      } catch (_) {
+        setHeard('ಲೆಕ್ಕ ಉಳಿಸಲು ಆಗಲಿಲ್ಲ. ಜಾಗ ಖಾಲಿ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.');
+        return false;
+      }
+    }
+
+    function todayKey(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function money(value) {
+      return Number(value || 0).toLocaleString('kn-IN', { maximumFractionDigits: 2 });
+    }
+
+    function setHeard(message) {
+      heardEl.textContent = message;
+    }
+
+    function loadKannadaVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      kannadaVoice = voices.find(voice => /^kn-IN$/i.test(voice.lang)) ||
+        voices.find(voice => /^kn(?:-|_|$)/i.test(voice.lang)) || null;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadKannadaVoice();
+      window.speechSynthesis.addEventListener?.('voiceschanged', loadKannadaVoice);
+      window.speechSynthesis.onvoiceschanged = loadKannadaVoice;
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        setHeard('ಈ ಸಾಧನದಲ್ಲಿ ಧ್ವನಿ ಸೌಲಭ್ಯ ಇಲ್ಲ.');
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      loadKannadaVoice();
+
+      // ಕನ್ನಡ ಧ್ವನಿ ಸಿಗದಿದ್ದರೆ ಬೇರೆ ಭಾಷೆಯ ಧ್ವನಿಯನ್ನು ಬಳಸುವುದಿಲ್ಲ.
+      if (!kannadaVoice) {
+        setHeard('ಕನ್ನಡ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ. ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿಯನ್ನು ಅಳವಡಿಸಿ.');
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'kn-IN';
+      utterance.voice = kannadaVoice;
+      utterance.rate = 0.88;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toAsciiDigits(text) {
+      return text.replace(/[೦-೯]/g, digit => String(KANNADA_DIGITS.indexOf(digit)));
+    }
+
+    function quantityValue(text) {
+      const normalized = toAsciiDigits(text.trim().toLowerCase());
+      if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, normalized)) {
+        return NUMBER_WORDS[normalized];
+      }
+      const number = Number(normalized.replace(',', '.'));
+      return Number.isFinite(number) && number > 0 ? number : null;
+    }
+
+    function escapeRegExp(text) {
+      return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function findItems(text) {
+      const names = PRICES.flatMap(product =>
+        [product.name, ...product.aliases].map(alias => ({ alias, product }))
+      );
+      names.sort((a, b) => b.alias.length - a.alias.length);
+
+      const found = [];
+      for (const entry of names) {
+        const regex = new RegExp(escapeRegExp(entry.alias), 'g');
+        let match;
+        while ((match = regex.exec(text)) !== null) {
+          const start = match.index;
+          const end = start + match[0].length;
+          if (!found.some(item => start < item.end && end > item.start)) {
+            found.push({ start, end, product: entry.product });
+          }
+        }
+      }
+      return found.sort((a, b) => a.start - b.start);
+    }
+
+    function readQuantity(text) {
+      const cleaned = text.replace(/[,:;|]/g, ' ').trim();
+      const words = Object.keys(NUMBER_WORDS).join('|');
+      const pattern =
+        `(${words}|[0-9೦-೯]+(?:[.,][0-9೦-೯]+)?)\\s*` +
+        `(?:ಕೆಜಿ|ಕಿಲೋ|ಕಿಲೋಗ್ರಾಂ|ಗ್ರಾಂ|ಲೀಟರ್|ಲೀ|ನಂ|ಪೀಸ್)?\\s*$`;
+      const match = cleaned.match(new RegExp(pattern));
+      return match ? quantityValue(match[1]) : null;
+    }
+
+    function processKannada(text) {
+      const matches = findItems(text);
+
+      if (matches.length === 0) {
+        setHeard(`ನೀವು ಹೇಳಿದ್ದು: ${text} — ವಸ್ತು ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.`);
+        speak('ಕ್ಷಮಿಸಿ, ವಸ್ತು ಅರ್ಥ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ, ಒಂದು ಕೆಜಿ ಸಕ್ಕರೆ, ಎರಡು ಸೋಪು.');
+        return;
+      }
+
+      currentItems = matches.map((match, index) => {
+        const previousEnd = index === 0 ? 0 : matches[index - 1].end;
+        const quantity = readQuantity(text.slice(previousEnd, match.start)) || 1;
+        return { name: match.product.name, qty: quantity, unitPrice: match.product.price };
+      });
+
+      currentTotal = currentItems.reduce((sum, item) => sum + item.qty * item.unitPrice, 0);
+      setHeard(`ನೀವು ಹೇಳಿದ್ದು: ${text}`);
+      renderBill();
+      speakBill();
+    }
+
+    function renderBill() {
+      const bill = document.getElementById('bill');
+      bill.replaceChildren();
+
+      const name = document.getElementById('custName').value.trim() || 'ಗ್ರಾಹಕ';
+      const title = document.createElement('div');
+      title.className = 'bill-line';
+      const titleStrong = document.createElement('b');
+      titleStrong.textContent = `${name} ಅವರ ಬಿಲ್:`;
+      title.append(titleStrong);
+      bill.append(title);
+
+      currentItems.forEach(item => {
+        const line = document.createElement('div');
+        line.className = 'bill-line';
+        line.textContent = `• ${money(item.qty)} × ${item.name} — ₹ ${money(item.qty * item.unitPrice)}`;
+        bill.append(line);
+      });
+
+      document.getElementById('totalBox').hidden = currentItems.length === 0;
+      document.getElementById('totalVal').textContent = `₹ ${money(currentTotal)}`;
+      updateChange();
+    }
+
+    function updateChange() {
+      const paid = Number(document.getElementById('paidAmt').value || 0);
+      const difference = paid - currentTotal;
+      const changeEl = document.getElementById('changeVal');
+      changeEl.textContent = difference >= 0
+        ? `${money(paid)} ಕೊಟ್ಟರೆ, ${money(difference)} ರೂಪಾಯಿ ಚಿಲ್ಲರೆ ಕೊಡಿ.`
+        : `${money(Math.abs(difference))} ರೂಪಾಯಿ ಇನ್ನೂ ಬರಬೇಕು.`;
+    }
+
+    function billSpeechText() {
+      const name = document.getElementById('custName').value.trim() || 'ಗ್ರಾಹಕ';
+      const paid = Number(document.getElementById('paidAmt').value || 0);
+      const itemsText = currentItems.map(item => `${money(item.qty)} ${item.name}`).join(', ');
+      const difference = paid - currentTotal;
+      const paymentText = difference >= 0
+        ? `${money(paid)} ಕೊಟ್ಟರೆ, ${money(difference)} ರೂಪಾಯಿ ಚಿಲ್ಲರೆ ಕೊಡಿ.`
+        : `${money(Math.abs(difference))} ರೂಪಾಯಿ ಇನ್ನೂ ಬರಬೇಕು.`;
+      return `${name} ಅವರಿಗೆ, ${itemsText}, ಒಟ್ಟು ${money(currentTotal)} ರೂಪಾಯಿ. ${paymentText}`;
+    }
+
+    function speakBill() {
+      if (currentItems.length === 0) {
+        speak('ಮೊದಲು ಲೆಕ್ಕ ಹೇಳಿ.');
+        return;
+      }
+      speak(billSpeechText());
+    }
+
+    function renderHisab() {
+      const list = document.getElementById('hisabList');
+      list.replaceChildren();
+
+      const todayBills = hisab.filter(entry => entry.dateKey === todayKey());
+      if (todayBills.length === 0) {
+        list.className = 'empty';
+        list.textContent = 'ಇನ್ನೂ ಲೆಕ್ಕ ಇಲ್ಲ...';
+      } else {
+        list.className = '';
+        todayBills.slice().reverse().forEach(entry => {
+          const row = document.createElement('div');
+          row.className = 'hisab-item';
+          const details = document.createElement('span');
+          details.className = 'hisab-detail';
+          const customer = document.createElement('b');
+          customer.textContent = entry.name;
+          const items = document.createElement('div');
+          items.textContent = entry.items.map(item => `${money(item.qty)} ${item.name}`).join(', ');
+          const time = document.createElement('small');
+          time.textContent = entry.time;
+          details.append(customer, items, time);
+          const amount = document.createElement('b');
+          amount.className = 'hisab-amount';
+          amount.textContent = `₹ ${money(entry.total)}`;
+          row.append(details, amount);
+          list.append(row);
+        });
+      }
+
+      const total = todayBills.reduce((sum, entry) => sum + Number(entry.total), 0);
+      document.getElementById('todayTotal').textContent = todayBills.length
+        ? `ಇವತ್ತಿನ ಒಟ್ಟು: ₹ ${money(total)}`
+        : '';
+    }
+
+    micBtn.addEventListener('click', () => {
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognitionAPI) {
+        setHeard('ಈ ಸಾಧನದಲ್ಲಿ ಮಾತು ಕೇಳುವ ಸೌಲಭ್ಯ ಇಲ್ಲ. ಆಂಡ್ರಾಯ್ಡ್ ಕ್ರೋಮ್ ಬಳಸಿ.');
+        return;
+      }
+
+      if (recognition) {
+        try { recognition.abort(); } catch (_) { /* ಈಗಾಗಲೇ ನಿಂತಿದ್ದರೆ ಏನೂ ಬೇಡ */ }
+      }
+
+      recognition = new SpeechRecognitionAPI();
+      recognition.lang = 'kn-IN';
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        micBtn.classList.add('listening');
+        micBtn.textContent = '🎧 ಕೇಳ್ತಾ ಇದೀನಿ... ಮಾತಾಡಿ';
+        setHeard('ಕೇಳ್ತಾ ಇದೀನಿ...');
+      };
+      recognition.onresult = event => {
+        const transcript = event.results?.[0]?.[0]?.transcript;
+        if (transcript) processKannada(transcript);
+        else setHeard('ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.');
+      };
+      recognition.onerror = event => {
+        const messages = {
+          'not-allowed': 'ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ಕೊಡಿ.',
+          'audio-capture': 'ಮೈಕ್ರೊಫೋನ್ ಸಿಗಲಿಲ್ಲ.',
+          'no-speech': 'ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.',
+          'network': 'ಜಾಲದ ತೊಂದರೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'
+        };
+        setHeard(messages[event.error] || 'ಧ್ವನಿ ಕೇಳುವಲ್ಲಿ ತೊಂದರೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.');
+      };
+      recognition.onend = () => {
+        micBtn.classList.remove('listening');
+        micBtn.textContent = '🎤 ಮಾತಾಡಿ - ಹೇಳಿ';
+      };
+
+      try {
+        recognition.start();
+      } catch (_) {
+        micBtn.classList.remove('listening');
+        micBtn.textContent = '🎤 ಮಾತಾಡಿ - ಹೇಳಿ';
+        setHeard('ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.');
+      }
+    });
+
+    document.getElementById('paidAmt').addEventListener('input', updateChange);
+    document.getElementById('custName').addEventListener('input', () => {
+      if (currentItems.length) renderBill();
+    });
+    document.getElementById('repeatBtn').addEventListener('click', speakBill);
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      if (currentItems.length === 0) {
+        speak('ಮೊದಲು ಲೆಕ್ಕ ಹೇಳಿ.');
+        return;
+      }
+
+      const now = new Date();
+      hisab.push({
+        name: document.getElementById('custName').value.trim() || 'ಗ್ರಾಹಕ',
+        items: currentItems.map(item => ({ ...item })),
+        total: currentTotal,
+        paid: Number(document.getElementById('paidAmt').value || 0),
+        time: now.toLocaleTimeString('kn-IN', { hour: '2-digit', minute: '2-digit' }),
+        dateKey: todayKey(now)
+      });
+
+      if (saveStoredHisab()) {
+        renderHisab();
+        speak('ಲೆಕ್ಕ ಸೇವ್ ಆಯ್ತು.');
+      }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      currentItems = [];
+      currentTotal = 0;
+      document.getElementById('bill').replaceChildren();
+      document.getElementById('totalBox').hidden = true;
+      setHeard('ಲೆಕ್ಕ ಅಳಿಸಿದೆ.');
+      speak('ಲೆಕ್ಕ ಅಳಿಸಿದೆ.');
+    });
+
+    document.getElementById('todaySpeakBtn').addEventListener('click', () => {
+      const todayBills = hisab.filter(entry => entry.dateKey === todayKey());
+      const total = todayBills.reduce((sum, entry) => sum + Number(entry.total), 0);
+      if (todayBills.length === 0) {
+        speak('ಇವತ್ತು ಇನ್ನೂ ಲೆಕ್ಕ ಇಲ್ಲ.');
+        return;
+      }
+      speak(`ಇವತ್ತು ಒಟ್ಟು ${money(todayBills.length)} ಜನರ ಲೆಕ್ಕ. ಒಟ್ಟು ${money(total)} ರೂಪಾಯಿ ವ್ಯಾಪಾರ ಆಯ್ತು.`);
+    });
+
+    renderHisab();
+    welcomeTimer = window.setTimeout(() => {
+      speak('ನಮಸ್ಕಾರ! ಕಡಾಯಿ ವಾಯ್ಸರ್ಸ್ ಗೆ ಸ್ವಾಗತ. ಮಾತಾಡಿ ಬಟನ್ ಒತ್ತಿ, ಲೆಕ್ಕ ಹೇಳಿ.');
+    }, 600);
+
+    window.addEventListener('pagehide', () => {
+      window.clearTimeout(welcomeTimer);
+      if (recognition) {
+        try { recognition.abort(); } catch (_) { /* ಮುಗಿದಿದೆ */ }
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+  </script>
+</body>
+</html>
